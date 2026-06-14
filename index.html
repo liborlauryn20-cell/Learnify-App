@@ -1,0 +1,2250 @@
+```html
+<!DOCTYPE html>
+<html lang="cs" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Learnify Studio - Kompletní AI Jazyková Platforma</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            bg: '#050409',
+                            card: 'rgba(255, 255, 255, 0.03)',
+                            border: 'rgba(255, 255, 255, 0.06)',
+                            accent: '#8b5cf6',
+                            accentGlow: '#a78bfa',
+                            success: '#10b981',
+                            error: '#ef4444',
+                            warning: '#f59e0b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts & Lucide Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti pro herní efekty -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Learnify">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #050409;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .glass-hover:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.2); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.4); }
+
+        /* 3D efekty otáčení karet */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake { animation: shake 0.3s ease-in-out; }
+
+        /* Plovoucí ambientní orby */
+        .ambient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.1;
+            z-index: 0;
+            pointer-events: none;
+            animation: pulse-ambient 12s infinite alternate;
+        }
+        @keyframes pulse-ambient {
+            0% { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.4) translate(40px, 60px); }
+        }
+        .deck-checkbox:checked + div {
+            border-color: #8b5cf6;
+            background-color: rgba(139, 92, 246, 0.12);
+        }
+        .deck-checkbox:checked + div .check-icon {
+            opacity: 1;
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-full flex flex-col justify-between relative pb-20 md:pb-0">
+
+    <!-- INTRO LOADING SCREEN (LearnifyAI) -->
+    <div id="loader" class="fixed inset-0 z-[9999] bg-[#050409] flex flex-col items-center justify-center transition-all duration-700 ease-out">
+        <div class="text-center space-y-4 px-6 relative">
+            <div class="absolute -inset-10 bg-purple-500/10 rounded-full blur-2xl animate-pulse"></div>
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyber-accent to-pink-500 flex items-center justify-center shadow-xl shadow-cyber-accent/25 relative z-10">
+                <i data-lucide="sparkles" class="w-8 h-8 text-white animate-bounce"></i>
+            </div>
+            <div class="space-y-1 relative z-10">
+                <h1 class="text-3xl font-black tracking-tight text-white">Learnify<span class="text-cyber-accentGlow">AI</span></h1>
+                <p class="text-xs text-gray-400 font-medium tracking-wider uppercase">App generated and powered by Gemini</p>
+            </div>
+            <div class="pt-4 flex justify-center relative z-10">
+                <div class="flex gap-1.5">
+                    <span class="w-2.5 h-2.5 bg-cyber-accent rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                    <span class="w-2.5 h-2.5 bg-cyber-accent rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                    <span class="w-2.5 h-2.5 bg-cyber-accent rounded-full animate-bounce"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ambientní záře -->
+    <div class="ambient-orb w-96 h-96 bg-purple-600 top-10 left-[-10%]"></div>
+    <div class="ambient-orb w-80 h-80 bg-blue-500 bottom-20 right-[-10%]" style="animation-delay: -6s;"></div>
+
+    <!-- GLOBÁLNÍ NAVIGAČNÍ PANEL / STATS -->
+    <header class="border-b border-cyber-border bg-cyber-bg/70 backdrop-blur-md sticky top-0 z-40 px-4 py-3">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyber-accent to-pink-500 flex items-center justify-center shadow-lg shadow-cyber-accent/15">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold tracking-wide">LEARNIFY<span class="text-cyber-accentGlow">AI</span></h1>
+                    <span class="text-[9px] text-gray-500 uppercase tracking-widest block font-bold leading-none">Smart Studio</span>
+                </div>
+            </div>
+
+            <!-- Gamifikace a herní profily -->
+            <div class="flex items-center space-x-3">
+                <div class="flex items-center bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-full text-amber-500" id="streak-badge">
+                    <i data-lucide="flame" class="w-3.5 h-3.5 mr-1 fill-amber-500 animate-pulse"></i>
+                    <span class="text-xs font-bold" id="streak-count">0</span>
+                </div>
+                <div class="flex flex-col items-end">
+                    <div class="flex items-center space-x-1.5">
+                        <span class="text-[10px] text-gray-400">Lvl <span id="current-level" class="text-white font-bold">1</span></span>
+                        <div class="w-20 h-1.5 bg-gray-800 rounded-full overflow-hidden border border-cyber-border hidden sm:block">
+                            <div id="level-progress-bar" class="h-full bg-gradient-to-r from-cyber-accent to-pink-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <span class="text-[9px] text-gray-500" id="xp-display">0 / 100 XP</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- HLAVNÍ STRUKTURA S NAVIGACÍ -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-5 z-10">
+        
+        <nav class="grid grid-cols-4 gap-1 p-1 bg-white/5 rounded-2xl border border-cyber-border mb-6">
+            <button onclick="switchTab('practice')" id="tab-practice" class="py-2.5 rounded-xl text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 transition-all text-white bg-cyber-accent/20 border border-cyber-accent/30 shadow-lg">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i> Učit se
+            </button>
+            <button onclick="switchTab('manager')" id="tab-manager" class="py-2.5 rounded-xl text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 transition-all text-gray-400 hover:text-white">
+                <i data-lucide="folder-kanban" class="w-3.5 h-3.5"></i> Balíčky
+            </button>
+            <button onclick="switchTab('ai-studio')" id="tab-ai-studio" class="py-2.5 rounded-xl text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 transition-all text-gray-400 hover:text-white">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyber-accentGlow"></i> AI Studio
+            </button>
+            <button onclick="switchTab('roleplay')" id="tab-roleplay" class="py-2.5 rounded-xl text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 transition-all text-gray-400 hover:text-white">
+                <i data-lucide="message-square-code" class="w-3.5 h-3.5 text-blue-400"></i> Roleplay
+            </button>
+        </nav>
+
+        <!-- ================= SEKCE 1: AKTIVNÍ PROCVIČOVÁNÍ (ANKI & HLAS) ================= -->
+        <section id="sec-practice" class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-cyber-card border border-cyber-border p-4 rounded-2xl">
+                <div class="flex-grow">
+                    <label class="text-[9px] text-gray-400 font-bold uppercase tracking-wider block mb-1">Aktivní Balíček k učení</label>
+                    <select id="practice-deck-select" onchange="loadPracticeDeck()" class="w-full bg-[#050409] border border-cyber-border rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-cyber-accent text-white"></select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="shuffleCurrentDeck()" class="flex-1 sm:flex-none py-2 px-3 bg-white/5 hover:bg-white/10 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border border-cyber-border transition">
+                        <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Zamíchat
+                    </button>
+                    <button onclick="resetPractice()" class="flex-1 sm:flex-none py-2 px-3 bg-white/5 hover:bg-white/10 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 text-cyber-error/80 hover:text-cyber-error border border-cyber-border transition">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Restart
+                    </button>
+                </div>
+            </div>
+
+            <!-- Aktivní karta -->
+            <div class="flex flex-col items-center justify-center max-w-lg mx-auto">
+                <div class="w-full flex items-center justify-between text-[11px] text-gray-400 mb-2 px-1">
+                    <span id="card-index-indicator">Karta 1</span>
+                    <span id="card-srs-status" class="text-cyber-accentGlow bg-cyber-accent/10 border border-cyber-accent/20 px-2 py-0.5 rounded-full text-[9px] font-bold">Nová karta</span>
+                </div>
+                <div class="w-full h-1 bg-gray-800 rounded-full overflow-hidden mb-5 border border-cyber-border">
+                    <div id="practice-progress-bar" class="h-full bg-cyber-accent rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <!-- 3D OTOČNÁ KARTA -->
+                <div id="flashcard-container" class="w-full aspect-[4/3] max-h-[300px] perspective-1000 cursor-pointer mb-5">
+                    <div id="flashcard-inner" class="relative w-full h-full transform-style-3d transition-transform duration-500 rounded-3xl border border-cyber-border shadow-2xl">
+                        
+                        <!-- Přední strana (Zadání v ČEŠTINĚ, schovaná výslovnost!) -->
+                        <div class="absolute inset-0 w-full h-full p-6 flex flex-col justify-between rounded-3xl backface-hidden bg-gradient-to-br from-cyber-bg to-[#12101e] border border-white/5 shadow-xl">
+                            <span class="text-[9px] bg-white/5 text-gray-400 border border-cyber-border px-2 py-0.5 rounded-full uppercase tracking-wider font-bold w-max">Přelož do němčiny</span>
+                            <div class="text-center my-auto">
+                                <p id="card-front-text" class="text-3xl font-extrabold tracking-tight text-white mb-1">muž</p>
+                                <p id="card-front-note" class="text-[11px] text-gray-500">Zadej překlad nebo použij diktování hlasem</p>
+                            </div>
+                            <div class="flex justify-between items-center text-[10px] text-gray-500">
+                                <span id="card-category-label">Základy</span>
+                                <button onclick="showQuickHint(event)" class="text-cyber-accentGlow font-bold flex items-center gap-1 hover:underline"><i data-lucide="help-circle" class="w-3.5 h-3.5"></i> Nápověda</button>
+                            </div>
+                        </div>
+
+                        <!-- Zadní strana -->
+                        <div class="absolute inset-0 w-full h-full p-6 flex flex-col justify-between rounded-3xl backface-hidden rotate-y-180 bg-gradient-to-br from-cyber-bg via-[#12101e] to-purple-950/20 border-2 border-cyber-accent/40 shadow-xl">
+                            <div class="flex justify-between items-center">
+                                <span id="evaluation-badge" class="text-[9px] px-2 py-0.5 rounded-full uppercase tracking-wider font-bold">Výsledek</span>
+                                <button onclick="playTTS(event)" class="w-8 h-8 rounded-lg bg-cyber-accent/10 border border-cyber-accent/20 flex items-center justify-center text-cyber-accentGlow hover:bg-cyber-accent hover:text-white transition" title="Přehrát nativní výslovnost">
+                                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <div class="text-center my-auto">
+                                <h3 id="card-back-text" class="text-3xl font-black bg-clip-text text-transparent bg-gradient-to-r from-white to-cyber-accentGlow tracking-tight">der Mann</h3>
+                                <div class="mt-2"><span class="text-[10px] text-cyber-accentGlow font-mono bg-white/5 border border-cyber-border px-2.5 py-0.5 rounded" id="card-back-pronunciation">dér man</span></div>
+                            </div>
+                            <span class="text-[9px] text-gray-500 text-center block">Klepnutím otočíš zpět</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- FORMULÁŘ PRO ODPOVĚĎ (ZADÁVÁNÍ TEXTU / SPEECH-TO-TEXT) -->
+                <div id="answer-form-container" class="w-full bg-cyber-card border border-cyber-border rounded-2xl p-4 mb-5 backdrop-blur-sm space-y-3">
+                    <form id="answer-form" onsubmit="submitAnswer(event)" class="flex flex-col gap-3">
+                        <div class="relative">
+                            <input type="text" id="user-answer-input" autocomplete="off" placeholder="Napiš nebo nadiktuj překlad..." class="w-full bg-[#050409] border border-cyber-border rounded-xl py-3 pl-4 pr-24 text-xs focus:outline-none focus:border-cyber-accent text-white font-semibold">
+                            
+                            <!-- Hlasový asistent (Speech-to-Text) -->
+                            <div class="absolute right-2 top-2 flex items-center gap-1.5">
+                                <button type="button" onclick="toggleVoiceInput()" id="voice-input-btn" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-cyber-accent/20 border border-white/5 text-gray-400 hover:text-cyber-accentGlow flex items-center justify-center transition" title="Mluvit (Německá výslovnost)">
+                                    <i data-lucide="mic" class="w-4 h-4"></i>
+                                </button>
+                                <button type="submit" class="w-8 h-8 rounded-lg bg-cyber-accent hover:bg-cyber-accentGlow text-white flex items-center justify-center transition shadow-lg shadow-cyber-accent/20">
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" onclick="revealCardWithoutAnswer()" class="w-full py-2 bg-white/5 hover:bg-white/10 rounded-xl text-xs font-semibold text-gray-400 hover:text-white transition border border-cyber-border">Nevím (odhalit kartu)</button>
+                    </form>
+
+                    <!-- Spaced Repetition hodnocení -->
+                    <div id="srs-evaluation-container" class="hidden space-y-4 pt-1">
+                        <div class="p-3 rounded-xl border" id="result-feedback-box"></div>
+                        
+                        <div>
+                            <p class="text-[9px] text-gray-400 font-bold uppercase tracking-wider text-center mb-2">Jak dobře si slovo pamatuješ?</p>
+                            <div class="grid grid-cols-4 gap-2">
+                                <button onclick="rateCardDifficulty(1)" class="py-2 bg-cyber-error/10 hover:bg-cyber-error/20 border border-cyber-error/20 text-cyber-error text-[10px] font-bold rounded-xl flex flex-col items-center">
+                                    <span>Znovu</span>
+                                    <span class="text-[8px] font-normal text-gray-500 mt-0.5">za 1 min</span>
+                                </button>
+                                <button onclick="rateCardDifficulty(2)" class="py-2 bg-cyber-warning/10 hover:bg-cyber-warning/20 border border-cyber-warning/20 text-cyber-warning text-[10px] font-bold rounded-xl flex flex-col items-center">
+                                    <span>Těžké</span>
+                                    <span class="text-[8px] font-normal text-gray-500 mt-0.5">za 10 min</span>
+                                </button>
+                                <button onclick="rateCardDifficulty(3)" class="py-2 bg-cyber-accent/10 hover:bg-cyber-accent/20 border border-cyber-accent/20 text-cyber-accentGlow text-[10px] font-bold rounded-xl flex flex-col items-center">
+                                    <span>Dobré</span>
+                                    <span class="text-[8px] font-normal text-gray-500 mt-0.5">za 1 den</span>
+                                </button>
+                                <button onclick="rateCardDifficulty(4)" class="py-2 bg-cyber-success/10 hover:bg-cyber-success/20 border border-cyber-success/20 text-cyber-success text-[10px] font-bold rounded-xl flex flex-col items-center">
+                                    <span>Snadné</span>
+                                    <span class="text-[8px] font-normal text-gray-500 mt-0.5">za 4 dny</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI POMOCNÍK POD KARTOU -->
+                <div class="w-full bg-cyber-card border border-cyber-border rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-1.5 text-xs text-cyber-accentGlow font-bold">
+                            <i data-lucide="sparkles" class="w-4 h-4 animate-pulse"></i>
+                            <span>AI Kontextová nápověda</span>
+                        </div>
+                        <span class="text-[9px] text-gray-500">Gemini 2.5 Flash</span>
+                    </div>
+                    <div id="ai-helper-content" class="text-xs text-gray-400 leading-relaxed">
+                        Chceš vidět toto slovo v reálné větě? Nech si vygenerovat jednoduchou ukázkovou větu s překladem.
+                    </div>
+                    <button id="ai-example-btn" onclick="generateAIExample()" class="w-full py-2 bg-cyber-accent/10 hover:bg-cyber-accent/20 text-cyber-accentGlow hover:text-white border border-cyber-accent/20 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Vygenerovat větu
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- ================= SEKCE 2: MOJE BALÍČKY & EDITOR KARET ================= -->
+        <section id="sec-manager" class="hidden space-y-6">
+            
+            <!-- AI Skenování (Nahrávání poznámek a fotek) -->
+            <div class="bg-gradient-to-br from-purple-950/40 to-[#050409] border border-cyber-accent/30 p-5 rounded-2xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
+                    <i data-lucide="camera" class="w-24 h-24 text-white"></i>
+                </div>
+                <div class="relative z-10 space-y-3">
+                    <div class="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-cyber-accentGlow bg-cyber-accent/10 border border-cyber-accent/20 px-2 py-0.5 rounded-full">
+                        <i data-lucide="sparkles" class="w-3 h-3"></i> Premium AI Skenování
+                    </div>
+                    <h3 class="text-md font-bold text-white">Vytvořit balíček z fotky studijních materiálů</h3>
+                    <p class="text-xs text-gray-400">Vyfoť mobilním telefonem nebo nahraj existující studijní seznam (např. tvůj soubor <span class="font-mono text-white">IMG_2493.jpg</span>). AI z něj automaticky vyextrahuje slovíčka, určí správný rod, člen a výslovnost.</p>
+                    
+                    <div class="relative">
+                        <input type="file" id="vision-file-upload" accept="image/*" class="hidden" onchange="processVisionImage(event)">
+                        <button onclick="document.getElementById('vision-file-upload').click()" id="vision-upload-btn" class="w-full py-4 border-2 border-dashed border-cyber-accent/40 hover:border-cyber-accent rounded-xl text-cyber-accentGlow hover:bg-cyber-accent/5 transition flex flex-col items-center justify-center gap-2">
+                            <i data-lucide="upload" class="w-5 h-5"></i>
+                            <span class="text-xs font-bold">Vybrat nebo vyfotit studijní materiál</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Loading pro Vision analýzu -->
+                    <div id="vision-loading" class="hidden flex-col items-center justify-center py-4 space-y-2">
+                        <div class="w-8 h-8 border-4 border-t-cyber-accent border-r-transparent border-b-cyber-accent border-l-transparent rounded-full animate-spin"></div>
+                        <p class="text-xs text-gray-400 font-semibold animate-pulse">Gemini 2.5 Flash analyzuje strukturu obrázku a sestavuje slovíčka...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editor balíčků a správa karet -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Seznam existujících balíčků -->
+                <div class="md:col-span-1 space-y-3">
+                    <div class="bg-cyber-card border border-cyber-border p-4 rounded-2xl space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Moje složky a balíčky</h3>
+                        <div id="decks-list-container" class="space-y-2 max-h-[220px] overflow-y-auto">
+                            <!-- Dynamicky plněno v JS -->
+                        </div>
+
+                        <!-- Vytvořit nový balíček ručně -->
+                        <div class="pt-3 border-t border-cyber-border space-y-2">
+                            <input type="text" id="new-deck-name-input" placeholder="Název nového balíčku..." class="w-full bg-[#050409] border border-cyber-border rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-cyber-accent text-white">
+                            <button onclick="createNewDeck()" class="w-full py-2 bg-cyber-accent hover:bg-cyber-accentGlow text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1 transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Vytvořit balíček
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Záloha a správa -->
+                    <div class="bg-cyber-card border border-cyber-border p-4 rounded-2xl space-y-3 text-xs">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Synchronizace a záloha</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="exportCurrentDeck()" class="py-2 bg-white/5 hover:bg-white/10 text-white border border-cyber-border rounded-xl font-bold flex items-center justify-center gap-1 transition">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> Export
+                            </button>
+                            <label class="py-2 bg-white/5 hover:bg-white/10 text-white border border-cyber-border rounded-xl font-bold flex items-center justify-center gap-1 cursor-pointer transition">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import
+                                <input type="file" id="import-deck-file" onchange="importDeck(event)" class="hidden" accept=".json">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Editor vybraných slovíček -->
+                <div class="md:col-span-2 space-y-3">
+                    <div class="bg-cyber-card border border-cyber-border p-4 rounded-2xl space-y-4">
+                        <div class="flex justify-between items-center border-b border-cyber-border pb-3">
+                            <div>
+                                <h3 id="managed-deck-title" class="text-xs font-bold uppercase tracking-wider text-gray-400">Kartičky v balíčku</h3>
+                                <p class="text-[10px] text-gray-500 mt-0.5">Správa slovíček</p>
+                            </div>
+                            <button onclick="openCardModal()" class="py-1.5 px-3 bg-cyber-accent hover:bg-cyber-accentGlow text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1 transition">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i> Přidat slovo
+                            </button>
+                        </div>
+
+                        <!-- Tabulka se slovíčky -->
+                        <div class="overflow-x-auto rounded-xl border border-cyber-border">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-white/5 text-gray-400 border-b border-cyber-border">
+                                        <th class="p-3 font-semibold">Česky</th>
+                                        <th class="p-3 font-semibold">Německy</th>
+                                        <th class="p-3 font-semibold">Výslovnost</th>
+                                        <th class="p-3 font-semibold text-center">Akce</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cards-table-body" class="divide-y divide-cyber-border bg-cyber-bg/40">
+                                    <!-- Dynamicky plněno -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODÁL PRO PŘIDÁNÍ/EDITACI KARTY -->
+            <div id="card-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                <div class="bg-zinc-900 border border-cyber-border rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+                    <div class="flex justify-between items-center border-b border-cyber-border pb-3">
+                        <h4 id="modal-title" class="text-xs font-bold uppercase tracking-wider text-white">Přidat slovíčko</h4>
+                        <button onclick="closeCardModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                    <form id="card-form" onsubmit="saveCardForm(event)" class="space-y-3 text-xs">
+                        <input type="hidden" id="edit-card-index" value="-1">
+                        <div>
+                            <label class="block text-gray-400 font-bold mb-1 uppercase tracking-wider text-[9px]">Český překlad *</label>
+                            <input type="text" id="card-input-czech" required placeholder="např. muž" class="w-full bg-[#050409] border border-cyber-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyber-accent">
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 font-bold mb-1 uppercase tracking-wider text-[9px]">Německé slovíčko (včetně členu) *</label>
+                            <input type="text" id="card-input-german" required placeholder="např. der Mann" class="w-full bg-[#050409] border border-cyber-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyber-accent">
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 font-bold mb-1 uppercase tracking-wider text-[9px]">Pomocná výslovnost</label>
+                            <input type="text" id="card-input-pron" placeholder="např. dér man" class="w-full bg-[#050409] border border-cyber-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyber-accent">
+                        </div>
+                        <div class="flex justify-end gap-2 pt-3 border-t border-cyber-border">
+                            <button type="button" onclick="closeCardModal()" class="py-2 px-4 bg-white/5 rounded-xl text-gray-400 hover:text-white transition">Zrušit</button>
+                            <button type="submit" class="py-2 px-4 bg-cyber-accent hover:bg-cyber-accentGlow text-white font-bold rounded-xl transition shadow-lg">Uložit</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ================= SEKCE 3: AI STUDIO & VELKÝ MULTI-TEST ================= -->
+        <section id="sec-ai-studio" class="hidden space-y-6">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- AI GENERÁTOR BALÍČKŮ PODLE TÉMATU -->
+                <div class="bg-cyber-card border border-cyber-border p-5 rounded-2xl space-y-4">
+                    <div class="flex items-center gap-2 border-b border-cyber-border pb-3">
+                        <div class="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
+                            <i data-lucide="wand-2" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-white">AI Generátor Balíčků</h3>
+                            <p class="text-[9px] text-gray-500">Vytvoř si slovíčka na libovolné téma</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4 text-xs">
+                        <div>
+                            <label class="block text-gray-400 font-bold mb-1 uppercase tracking-wider text-[9px]">Téma nebo Situace</label>
+                            <input type="text" id="ai-generator-topic" placeholder="např. Nakupování, V restauraci, Cestování..." class="w-full bg-[#050409] border border-cyber-border rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-cyber-accent">
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 font-bold mb-1 uppercase tracking-wider text-[9px]">Úroveň jazyka</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="setAIGeneratorLevel('A1')" id="level-btn-A1" class="py-2 bg-cyber-accent/20 border border-cyber-accent text-white font-bold rounded-xl text-center">A1</button>
+                                <button type="button" onclick="setAIGeneratorLevel('A2')" id="level-btn-A2" class="py-2 bg-white/5 border border-cyber-border text-gray-400 hover:text-white font-bold rounded-xl text-center">A2</button>
+                                <button type="button" onclick="setAIGeneratorLevel('B1')" id="level-btn-B1" class="py-2 bg-white/5 border border-cyber-border text-gray-400 hover:text-white font-bold rounded-xl text-center">B1</button>
+                            </div>
+                        </div>
+                        <button onclick="generateDeckWithAI()" id="ai-gen-submit-btn" class="w-full py-3 bg-gradient-to-r from-cyber-accent to-pink-500 hover:from-cyber-accentGlow hover:to-pink-400 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-lg">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i> Vytvořit AI Balíček
+                        </button>
+                        <div id="ai-gen-loading" class="hidden flex-col items-center justify-center py-4 space-y-2">
+                            <div class="w-6 h-6 border-3 border-t-cyber-accent border-r-transparent border-b-cyber-accent border-l-transparent rounded-full animate-spin"></div>
+                            <p class="text-xs text-gray-400">Gemini vymýšlí nejlepší slovíčka...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VELKÉ MULTI-ZKOUŠKOVÉ CENTRUM -->
+                <div class="bg-cyber-card border border-cyber-border p-5 rounded-2xl space-y-4 relative overflow-hidden flex flex-col justify-between">
+                    <div class="absolute -right-12 -top-12 w-36 h-36 bg-amber-500/5 rounded-full blur-2xl pointer-events-none"></div>
+                    
+                    <div>
+                        <div class="flex items-center gap-2 border-b border-cyber-border pb-3 mb-4">
+                            <div class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+                                <i data-lucide="swords" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">Velký Kombinovaný Test</h3>
+                                <p class="text-[9px] text-amber-500/80 font-bold">Zkouška z více balíčků zároveň</p>
+                            </div>
+                        </div>
+
+                        <!-- 1. OBRAZOVKA: NASTAVENÍ TESTU -->
+                        <div id="grand-test-setup" class="space-y-4 text-xs">
+                            <p class="text-gray-400 leading-relaxed">Vyber si libovolné balíčky. AI z nich vybere slovíčka, smíchá je a vytvoří komplexní zkoušku obsahující **překlady vět do němčiny, z němčiny a doplňování do kontextu.**</p>
+                            
+                            <div>
+                                <label class="block text-gray-400 font-bold mb-2 uppercase tracking-wider text-[9px]">Vyber balíčky k testování:</label>
+                                <div id="deck-checkboxes-container" class="space-y-2 max-h-36 overflow-y-auto">
+                                    <!-- Generováno v JS -->
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-gray-400 font-bold mb-1 uppercase tracking-wider text-[9px]">Délka testu</label>
+                                <select id="grand-test-length" class="w-full bg-[#050409] border border-cyber-border rounded-xl px-3 py-2 text-white">
+                                    <option value="5" selected>5 otázek (Rychlý test)</option>
+                                    <option value="10">10 otázek (Důkladný test)</option>
+                                    <option value="15">15 otázek (Ultimátní výzva)</option>
+                                </select>
+                            </div>
+
+                            <button onclick="startGrandAIQuiz()" class="w-full py-3 bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 border border-amber-500/40 rounded-xl font-bold flex items-center justify-center gap-2 transition">
+                                <i data-lucide="play-circle" class="w-4.5 h-4.5 animate-pulse"></i> Sestavit a spustit velký test
+                            </button>
+                        </div>
+
+                        <!-- 2. OBRAZOVKA: NAČÍTÁNÍ -->
+                        <div id="grand-test-loading" class="hidden flex-col items-center justify-center py-12 space-y-3">
+                            <div class="w-8 h-8 border-4 border-t-amber-500 border-r-transparent border-b-cyber-accent border-l-transparent rounded-full animate-spin"></div>
+                            <p class="text-xs text-gray-400 font-semibold text-center">Gemini analyzuje vybraná slovíčka a skládá doplňovací test...</p>
+                        </div>
+
+                        <!-- 3. OBRAZOVKA: HRACÍ PLOCHA -->
+                        <div id="grand-test-game" class="hidden space-y-4 text-xs">
+                            <div class="flex justify-between items-center bg-white/5 p-2 rounded-lg border border-cyber-border">
+                                <span class="text-[9px] uppercase font-bold text-gray-400" id="gt-progress">Úkol 1/5</span>
+                                <div class="flex items-center gap-1 text-amber-500 font-bold">
+                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-500"></i>
+                                    <span id="gt-score">0 bodů</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-gradient-to-b from-[#050409] to-[#0f0e1a] border border-cyber-border p-4 rounded-xl space-y-3 relative overflow-hidden">
+                                <span id="gt-task-type-badge" class="inline-block text-[8px] bg-cyber-accent/20 border border-cyber-accent/40 text-cyber-accentGlow px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Typ úkolu</span>
+                                <p id="gt-instruction" class="text-gray-400 font-semibold">Instrukce úkolu</p>
+                                <p id="gt-question-text" class="text-base font-bold text-white">Text věty k překladu</p>
+                                <p id="gt-hint" class="text-[10px] text-gray-500 italic border-l-2 border-cyber-border pl-2 hidden">Nápověda</p>
+                            </div>
+
+                            <div class="space-y-3 pt-1" id="gt-answer-area">
+                                <textarea id="gt-user-input" rows="2" placeholder="Zadej svou odpověď..." class="w-full bg-[#050409] border border-cyber-border rounded-xl py-3 px-4 focus:outline-none focus:border-cyber-accent text-white resize-none font-medium text-xs"></textarea>
+                                <div id="gt-feedback" class="hidden p-3 rounded-xl border text-xs"></div>
+                                <button onclick="checkGrandTestAnswer()" id="gt-action-btn" class="w-full py-2.5 bg-cyber-accent hover:bg-cyber-accentGlow text-white font-bold rounded-xl transition">Zkontrolovat</button>
+                            </div>
+                        </div>
+
+                        <!-- 4. OBRAZOVKA: VÝSLEDEK -->
+                        <div id="grand-test-result" class="hidden text-center py-6 space-y-4">
+                            <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-500 to-pink-500 flex items-center justify-center mx-auto text-white shadow-lg">
+                                <i data-lucide="award" class="w-8 h-8"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-white">Velký Multi-test Dokončen!</h4>
+                                <p class="text-xs text-gray-400 mt-1" id="gt-final-score">Dosáhl jsi skóre 4 / 5.</p>
+                                <p class="text-[10px] text-cyber-success font-semibold mt-1 animate-bounce" id="gt-xp-gain">+100 XP získané!</p>
+                            </div>
+                            <button onclick="resetGrandTestScreen()" class="w-full py-2.5 bg-white/5 hover:bg-white/10 text-white border border-cyber-border rounded-xl font-bold transition text-xs">Zpět do AI Studia</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ================= SEKCE 4: AI ROLEPLAY SIMULÁTOR ================= -->
+        <section id="sec-roleplay" class="hidden space-y-4 flex flex-col h-[75vh]">
+            <div class="flex items-center gap-2 border-b border-cyber-border pb-3">
+                <div class="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+                    <i data-lucide="message-square-code" class="w-4.5 h-4.5"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-white">AI Konverzační trenažér</h3>
+                    <p class="text-[9px] text-gray-500">Mluv německy v reálných situacích s využitím svých slovíček</p>
+                </div>
+            </div>
+
+            <!-- Výběr roleplay situace -->
+            <div id="roleplay-setup" class="space-y-4 text-xs my-auto">
+                <p class="text-gray-400 leading-relaxed text-center">Vyber si herní scénář. Gemini s tebou bude konverzovat jako rodilý mluvčí a bude se snažit do konverzace integrovat slovíčka, která se učíš ve svých balíčcích.</p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md mx-auto">
+                    <button onclick="startRoleplay('cafe')" class="glass glass-hover p-4 rounded-xl text-left space-y-1 border border-cyber-border transition">
+                        <p class="font-bold text-white flex items-center gap-1.5"><i data-lucide="coffee" class="w-4 h-4 text-amber-500"></i> Kavárna v Berlíně</p>
+                        <p class="text-[10px] text-gray-500">Objednej si kafe, dort a popovídej si s baristou.</p>
+                    </button>
+                    <button onclick="startRoleplay('airport')" class="glass glass-hover p-4 rounded-xl text-left space-y-1 border border-cyber-border transition">
+                        <p class="font-bold text-white flex items-center gap-1.5"><i data-lucide="plane" class="w-4 h-4 text-blue-400"></i> Informace na letišti</p>
+                        <p class="text-[10px] text-gray-500">Vyřeš ztracené zavazadlo a zeptej se na cestu.</p>
+                    </button>
+                    <button onclick="startRoleplay('market')" class="glass glass-hover p-4 rounded-xl text-left space-y-1 border border-cyber-border transition">
+                        <p class="font-bold text-white flex items-center gap-1.5"><i data-lucide="shopping-basket" class="w-4 h-4 text-green-400"></i> Tržiště v Mnichově</p>
+                        <p class="text-[10px] text-gray-500">Smlouvej o ceně čerstvého ovoce a sýrů.</p>
+                    </button>
+                    <button onclick="startRoleplay('friends')" class="glass glass-hover p-4 rounded-xl text-left space-y-1 border border-cyber-border transition">
+                        <p class="font-bold text-white flex items-center gap-1.5"><i data-lucide="users" class="w-4 h-4 text-purple-400"></i> Pokec s přáteli</p>
+                        <p class="text-[10px] text-gray-500">Neformální seznámení na studentské párty.</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Roleplay chatovací rozhraní -->
+            <div id="roleplay-chat" class="hidden flex-1 flex flex-col justify-between overflow-hidden">
+                <div class="flex justify-between items-center bg-white/5 p-2 rounded-lg border border-cyber-border mb-3 text-[11px]">
+                    <span id="roleplay-scenario-title" class="font-bold text-cyber-accentGlow">Kavárna v Berlíně</span>
+                    <button onclick="exitRoleplay()" class="text-cyber-error hover:underline">Ukončit konverzaci</button>
+                </div>
+
+                <!-- Chat history -->
+                <div id="roleplay-messages" class="flex-1 overflow-y-auto space-y-3 pr-2 mb-3 max-h-[40vh] min-h-[300px]">
+                    <!-- Plněno z JS -->
+                </div>
+
+                <!-- Chat input -->
+                <form id="roleplay-form" onsubmit="submitRoleplayMessage(event)" class="flex gap-2">
+                    <input type="text" id="roleplay-user-input" autocomplete="off" placeholder="Odpověz německy..." class="flex-1 bg-[#050409] border border-cyber-border rounded-xl py-3 px-4 text-xs focus:outline-none focus:border-cyber-accent text-white font-semibold">
+                    <button type="submit" class="bg-cyber-accent hover:bg-cyber-accentGlow text-white px-4 py-3 rounded-xl font-bold transition flex items-center justify-center">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- SPODNÍ PANEL NA MOBILU (Navigace navíc pro snadnější touch ovládání) -->
+    <footer class="md:hidden fixed bottom-0 left-0 right-0 border-t border-cyber-border bg-cyber-bg/95 backdrop-blur-lg z-40 flex justify-around py-2">
+        <button onclick="switchTab('practice')" id="mobile-tab-practice" class="flex flex-col items-center justify-center py-1 text-cyber-accentGlow">
+            <i data-lucide="play" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-0.5 font-medium">Učit se</span>
+        </button>
+        <button onclick="switchTab('manager')" id="mobile-tab-manager" class="flex flex-col items-center justify-center py-1 text-gray-400">
+            <i data-lucide="folder-kanban" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-0.5 font-medium">Kartičky</span>
+        </button>
+        <button onclick="switchTab('ai-studio')" id="mobile-tab-ai-studio" class="flex flex-col items-center justify-center py-1 text-gray-400">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-0.5 font-medium">AI Studio</span>
+        </button>
+        <button onclick="switchTab('roleplay')" id="mobile-tab-roleplay" class="flex flex-col items-center justify-center py-1 text-gray-400">
+            <i data-lucide="message-square-code" class="w-5 h-5"></i>
+            <span class="text-[10px] mt-0.5 font-medium">Roleplay</span>
+        </button>
+    </footer>
+
+    <!-- SKRYTÉ AUDIO PRO KLIKÁNÍ / PODPORA ZVUKŮ -->
+    <audio id="audio-click" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA=="></audio>
+
+    <!-- SCRIPT LOGIKA A GEMINI API -->
+    <script>
+        const apiKey = ""; 
+
+        // Výchozí sada 15 slovíček přesně z obrázku IMG_2493.jpg
+        const defaultDeck = {
+            id: "vychozi-nemecko-cesky",
+            name: "Německá slovíčka (15)",
+            category: "Základy",
+            cards: [
+                { czech: "muž", german: "der Mann", pron: "dér man", category: "Základy", srs: { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 } },
+                { czech: "žena", german: "die Frau", pron: "dí frau", category: "Základy", srs: { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 } },
+                { czech: "dítě", german: "das Kind", pron: "das kint", category: "Základy", srs: { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 } },
+                { czech: "student", german: "der Student", pron: "dér študent", category: "Lidé", srs: { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 } },
+                { czech: "studentka", german: "die Studentin", pron: "dí študentin", category: "Lidé", srs: { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 } },
+                { czech: "učitel", german: "der Lehrer", pron: "dér léra", category: "Lidé", srs: { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 } },
+                { czech: "učitelka", german: "die Lehrerin", pron: "dí lérerin", category: "Lidé", srs: { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 } },
+                { czech: "dům", german: "das Haus", pron: "das haus", category: "Domov", srs: { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 } },
+                { czech: "škola", german: "die Schule", pron: "dí šúle", category: "Vzdělání", srs: { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 } },
+                { czech: "auto", german: "das Auto", pron: "das auto", category: "Doprava", srs: { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 } },
+                { czech: "přítel", german: "der Freund", pron: "dér frojnt", category: "Lidé", srs: { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 } },
+                { czech: "přítelkyně", german: "die Freundin", pron: "dí frojndin", category: "Lidé", srs: { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 } },
+                { czech: "kniha", german: "das Buch", pron: "das búch", category: "Vzdělání", srs: { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 } },
+                { czech: "pes", german: "der Hund", pron: "dér hunt", category: "Zvířata", srs: { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 } },
+                { czech: "kočka", german: "die Katze", pron: "dí katse", category: "Zvířata", srs: { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 } }
+            ]
+        };
+
+        let state = {
+            decks: [],
+            currentDeckId: "vychozi-nemecko-cesky",
+            activeCardIndex: 0,
+            cardOrder: [],
+            cardFlipped: false,
+            score: 0,
+            streak: 0,
+            xp: 0,
+            level: 1,
+            lastPlayedDate: "",
+            generatorLevel: 'A1',
+            grandTest: {
+                questions: [],
+                currentIndex: 0,
+                score: 0
+            },
+            roleplay: {
+                scenario: '',
+                messages: [],
+                wordsToUse: []
+            },
+            hasEvaluatedCurrentCard: false
+        };
+
+        const STORAGE_KEY = 'learnify_state_data_complex';
+
+        // STARTUP LOAD
+        window.onload = function() {
+            lucide.createIcons();
+            loadStateFromLocalStorage();
+            
+            populateDecksDropdowns();
+            loadPracticeDeck();
+            updateGamificationUI();
+            
+            // Touch podpora
+            setupTouchGestures();
+
+            // Skrytí loading screenu po načtení
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                if (loader) loader.classList.add('opacity-0', 'pointer-events-none');
+            }, 1500);
+        }
+
+        // --- LOCAL STORAGE & DATA HANDLING ---
+        function saveStateToLocalStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                decks: state.decks,
+                currentDeckId: state.currentDeckId,
+                streak: state.streak,
+                xp: state.xp,
+                level: state.level,
+                lastPlayedDate: state.lastPlayedDate
+            }));
+        }
+
+        function loadStateFromLocalStorage() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    state.decks = parsed.decks || [];
+                    state.currentDeckId = parsed.currentDeckId || "vychozi-nemecko-cesky";
+                    state.streak = parsed.streak || 0;
+                    state.xp = parsed.xp || 0;
+                    state.level = parsed.level || 1;
+                    state.lastPlayedDate = parsed.lastPlayedDate || "";
+                } catch(e) {
+                    state.decks = [JSON.parse(JSON.stringify(defaultDeck))];
+                }
+            } else {
+                state.decks = [JSON.parse(JSON.stringify(defaultDeck))];
+            }
+            if (state.decks.length === 0) {
+                state.decks = [JSON.parse(JSON.stringify(defaultDeck))];
+            }
+            checkStreakValidity();
+        }
+
+        function checkStreakValidity() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            if (state.lastPlayedDate) {
+                const lastDate = new Date(state.lastPlayedDate);
+                const today = new Date(todayStr);
+                const diffTime = Math.abs(today - lastDate);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                if (diffDays > 1) {
+                    state.streak = 0;
+                    saveStateToLocalStorage();
+                }
+            }
+        }
+
+        function incrementStreak() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            if (state.lastPlayedDate !== todayStr) {
+                if (state.lastPlayedDate) {
+                    const lastDate = new Date(state.lastPlayedDate);
+                    const today = new Date(todayStr);
+                    const diffTime = Math.abs(today - lastDate);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    if (diffDays === 1) {
+                        state.streak += 1;
+                    } else if (diffDays > 1) {
+                        state.streak = 1;
+                    }
+                } else {
+                    state.streak = 1;
+                }
+                state.lastPlayedDate = todayStr;
+                saveStateToLocalStorage();
+                updateGamificationUI();
+            }
+        }
+
+        function addXP(amount) {
+            state.xp += amount;
+            const xpForNextLevel = state.level * 100;
+            if (state.xp >= xpForNextLevel) {
+                state.xp -= xpForNextLevel;
+                state.level += 1;
+                triggerConfetti();
+                playLocalSound(880, 150);
+                setTimeout(() => playLocalSound(1200, 250), 150);
+            }
+            saveStateToLocalStorage();
+            updateGamificationUI();
+        }
+
+        function updateGamificationUI() {
+            document.getElementById('streak-count').innerText = state.streak;
+            document.getElementById('current-level').innerText = state.level;
+            document.getElementById('xp-display').innerText = `${state.xp} / ${state.level * 100} XP`;
+            const percentage = (state.xp / (state.level * 100)) * 100;
+            const pb = document.getElementById('level-progress-bar');
+            if (pb) pb.style.width = `${percentage}%`;
+        }
+
+        // --- EXPONENCIÁLNÍ RETRY PRO API VOLÁNÍ ---
+        async function fetchWithRetry(url, options, retries = 5, delay = 1000) {
+            try {
+                const response = await fetch(url, options);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return await response.json();
+            } catch (error) {
+                if (retries > 0) {
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return fetchWithRetry(url, options, retries - 1, delay * 2);
+                } else throw error;
+            }
+        }
+
+        // --- ZÁLOŽKY / TABS ---
+        function switchTab(tabId) {
+            playLocalSound(600, 50);
+            document.getElementById('sec-practice').classList.add('hidden');
+            document.getElementById('sec-manager').classList.add('hidden');
+            document.getElementById('sec-ai-studio').classList.add('hidden');
+            document.getElementById('sec-roleplay').classList.add('hidden');
+
+            document.getElementById(`sec-${tabId}`).classList.remove('hidden');
+
+            const tabs = ['practice', 'manager', 'ai-studio', 'roleplay'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const mBtn = document.getElementById(`mobile-tab-${t}`);
+                if (t === tabId) {
+                    btn.className = "py-2.5 rounded-xl text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 transition-all text-white bg-cyber-accent/20 border border-cyber-accent/30 shadow-lg shadow-cyber-accent/10";
+                    if (mBtn) mBtn.className = "flex flex-col items-center justify-center py-1 text-cyber-accentGlow";
+                } else {
+                    btn.className = "py-2.5 rounded-xl text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 transition-all text-gray-400 hover:text-white hover:bg-white/5";
+                    if (mBtn) mBtn.className = "flex flex-col items-center justify-center py-1 text-gray-400";
+                }
+            });
+
+            lucide.createIcons();
+
+            if (tabId === 'manager') {
+                renderManagerTable();
+            } else if (tabId === 'practice') {
+                loadPracticeDeck();
+            } else if (tabId === 'ai-studio') {
+                renderMultiDeckSelection();
+            }
+        }
+
+        // ================= SEKCE 1: PROCVIČOVÁNÍ (ANKI) =================
+        function getActiveDeck() {
+            return state.decks.find(d => d.id === state.currentDeckId) || state.decks[0];
+        }
+
+        function loadPracticeDeck() {
+            const select = document.getElementById('practice-deck-select');
+            if (select && select.value) {
+                state.currentDeckId = select.value;
+                saveStateToLocalStorage();
+            }
+
+            const deck = getActiveDeck();
+            if (!deck || deck.cards.length === 0) {
+                showEmptyPracticeState();
+                return;
+            }
+
+            state.cardOrder = Array.from({ length: deck.cards.length }, (_, i) => i);
+            state.activeCardIndex = 0;
+            state.cardFlipped = false;
+            state.hasEvaluatedCurrentCard = false;
+
+            showCard(0);
+        }
+
+        function showEmptyPracticeState() {
+            document.getElementById('card-front-text').innerText = "Žádná slovíčka";
+            document.getElementById('card-front-note').innerText = "Zadej slovíčka v záložce Moje Balíčky nebo nahraj fotku!";
+            document.getElementById('card-index-indicator').innerText = "0 z 0";
+            document.getElementById('practice-progress-bar').style.width = "0%";
+            document.getElementById('answer-form-container').classList.add('hidden');
+        }
+
+        function showCard(orderIndex) {
+            const deck = getActiveDeck();
+            if (!deck || deck.cards.length === 0) return;
+
+            document.getElementById('answer-form-container').classList.remove('hidden');
+            document.getElementById('answer-form').classList.remove('hidden');
+            document.getElementById('srs-evaluation-container').classList.add('hidden');
+
+            const actualCardIndex = state.cardOrder[orderIndex];
+            const card = deck.cards[actualCardIndex];
+
+            // Přední strana (Zadání v ČEŠTINĚ, schovaná výslovnost!)
+            document.getElementById('card-front-text').innerText = card.czech;
+            document.getElementById('card-category-label').innerText = card.category || deck.category || "Obecné";
+            document.getElementById('card-front-note').innerText = "Zadej německý překlad (včetně členu der/die/das)";
+
+            // Zadní strana
+            document.getElementById('card-back-text').innerText = card.german;
+            document.getElementById('card-back-pronunciation').innerText = card.pron || "...";
+
+            document.getElementById('user-answer-input').value = "";
+            document.getElementById('user-answer-input').disabled = false;
+            document.getElementById('user-answer-input').focus();
+            
+            const inner = document.getElementById('flashcard-inner');
+            inner.classList.remove('rotate-y-180');
+            state.cardFlipped = false;
+            state.hasEvaluatedCurrentCard = false;
+
+            document.getElementById('card-index-indicator').innerText = `Karta ${orderIndex + 1} z ${deck.cards.length}`;
+            const percent = ((orderIndex + 1) / deck.cards.length) * 100;
+            document.getElementById('practice-progress-bar').style.width = `${percent}%`;
+
+            const srsLabel = document.getElementById('card-srs-status');
+            if (card.srs && card.srs.repetitions > 0) {
+                srsLabel.innerText = `Opakování #${card.srs.repetitions}`;
+                srsLabel.className = "text-amber-500 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full text-[9px] font-bold";
+            } else {
+                srsLabel.innerText = "Nová karta";
+                srsLabel.className = "text-cyber-accentGlow bg-cyber-accent/10 border border-cyber-accent/20 px-2 py-0.5 rounded-full text-[9px] font-bold";
+            }
+
+            document.getElementById('ai-helper-content').innerHTML = "Chceš vidět toto slovo v reálné větě? Nech si vygenerovat jednoduchou ukázkovou větu s překladem.";
+            document.getElementById('ai-example-btn').style.display = "flex";
+        }
+
+        function submitAnswer(event) {
+            event.preventDefault();
+            if (state.hasEvaluatedCurrentCard) return;
+
+            const inputVal = document.getElementById('user-answer-input').value.trim();
+            if (!inputVal) return;
+
+            const deck = getActiveDeck();
+            const actualCardIndex = state.cardOrder[state.activeCardIndex];
+            const card = deck.cards[actualCardIndex];
+
+            const answerCorrect = normalizeString(inputVal);
+            const targetCorrect = normalizeString(card.german);
+
+            const badge = document.getElementById('evaluation-badge');
+            const resultBox = document.getElementById('result-feedback-box');
+            
+            let isPerfect = false;
+            let isAlmost = false;
+
+            if (answerCorrect === targetCorrect) {
+                isPerfect = true;
+            } else {
+                const cleanInput = removeGermanArticles(answerCorrect);
+                const cleanTarget = removeGermanArticles(targetCorrect);
+                if (cleanInput === cleanTarget) {
+                    isAlmost = true;
+                }
+            }
+
+            state.hasEvaluatedCurrentCard = true;
+            document.getElementById('user-answer-input').disabled = true;
+
+            if (isPerfect) {
+                badge.innerText = "Perfektní!";
+                badge.className = "text-[9px] px-3 py-1 rounded-full uppercase tracking-wider font-black bg-cyber-success/20 text-cyber-success border border-cyber-success/30";
+                resultBox.className = "p-3 rounded-xl border bg-cyber-success/10 border-cyber-success/20 text-cyber-success text-xs";
+                resultBox.innerHTML = `<div class="flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4"></i> <strong>Výborně!</strong> Překlad je stoprocentně správně.</div>`;
+                
+                triggerConfetti();
+                playLocalSound(600, 100);
+                setTimeout(() => playLocalSound(800, 150), 100);
+                addXP(15);
+                incrementStreak();
+            } else if (isAlmost) {
+                badge.innerText = "Téměř správně";
+                badge.className = "text-[9px] px-3 py-1 rounded-full uppercase tracking-wider font-black bg-cyber-warning/20 text-cyber-warning border border-cyber-warning/30";
+                resultBox.className = "p-3 rounded-xl border bg-cyber-warning/10 border-cyber-warning/20 text-cyber-warning text-xs";
+                resultBox.innerHTML = `<div class="flex flex-col gap-1">
+                    <div class="flex items-center gap-2"><strong>Skoro správně!</strong> Pozor na členy (der/die/das).</div>
+                    <div class="font-semibold">Správně: <span class="font-mono text-white">${card.german}</span></div>
+                </div>`;
+                playLocalSound(400, 150);
+                addXP(5);
+            } else {
+                badge.innerText = "Chyba";
+                badge.className = "text-[9px] px-3 py-1 rounded-full uppercase tracking-wider font-black bg-cyber-error/20 text-cyber-error border border-cyber-error/30";
+                resultBox.className = "p-3 rounded-xl border bg-cyber-error/10 border-cyber-error/20 text-cyber-error text-xs";
+                resultBox.innerHTML = `<div class="flex flex-col gap-1">
+                    <div class="flex items-center gap-2"><i data-lucide="alert-circle" class="w-4 h-4"></i> <strong>Chyba!</strong></div>
+                    <div class="font-semibold">Správný překlad: <span class="font-mono text-cyber-success">${card.german}</span></div>
+                </div>`;
+                
+                triggerCardShake();
+                playLocalSound(150, 300);
+            }
+
+            lucide.createIcons();
+            flipCard();
+            document.getElementById('answer-form').classList.add('hidden');
+            document.getElementById('srs-evaluation-container').classList.remove('hidden');
+        }
+
+        // --- SPEECH RECOGNITION (HLASOVÝ VSTUP) ---
+        let recognition = null;
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'de-DE'; // Němčina pro rozpoznávání výslovnosti
+        }
+
+        function toggleVoiceInput() {
+            if (!recognition) {
+                alert("Hlasové rozpoznávání není na tomto zařízení nebo prohlížeči podporováno.");
+                return;
+            }
+
+            const voiceBtn = document.getElementById('voice-input-btn');
+            voiceBtn.classList.toggle('bg-cyber-accent/30');
+            voiceBtn.classList.toggle('text-cyber-accentGlow');
+
+            playLocalSound(600, 50);
+
+            recognition.onstart = () => {
+                showToast("Mluvte německy...", "info");
+            };
+
+            recognition.onresult = (event) => {
+                const speechToText = event.results[0][0].transcript;
+                document.getElementById('user-answer-input').value = speechToText;
+                showToast(`Rozpoznáno: "${speechToText}"`, "success");
+                voiceBtn.classList.remove('bg-cyber-accent/30', 'text-cyber-accentGlow');
+            };
+
+            recognition.onerror = () => {
+                showToast("Nepodařilo se rozpoznat hlas.", "error");
+                voiceBtn.classList.remove('bg-cyber-accent/30', 'text-cyber-accentGlow');
+            };
+
+            recognition.onend = () => {
+                voiceBtn.classList.remove('bg-cyber-accent/30', 'text-cyber-accentGlow');
+            };
+
+            recognition.start();
+        }
+
+        function revealCardWithoutAnswer() {
+            const badge = document.getElementById('evaluation-badge');
+            const resultBox = document.getElementById('result-feedback-box');
+            const deck = getActiveDeck();
+            const actualCardIndex = state.cardOrder[state.activeCardIndex];
+            const card = deck.cards[actualCardIndex];
+
+            badge.innerText = "Odhaleno";
+            badge.className = "text-[9px] px-2 py-0.5 rounded-full uppercase bg-white/10 text-gray-400 border border-cyber-border";
+            resultBox.className = "p-3 rounded-xl border bg-white/5 border-cyber-border text-gray-400 text-xs text-center";
+            resultBox.innerHTML = `Správný překlad je: <span class="text-white font-bold font-mono">${card.german}</span>`;
+
+            state.hasEvaluatedCurrentCard = true;
+            flipCard();
+            document.getElementById('answer-form').classList.add('hidden');
+            document.getElementById('srs-evaluation-container').classList.remove('hidden');
+        }
+
+        // --- SPACED REPETITION HODNOCENÍ ---
+        function rateCardDifficulty(scoreRating) {
+            const deck = getActiveDeck();
+            const actualCardIndex = state.cardOrder[state.activeCardIndex];
+            const card = deck.cards[actualCardIndex];
+
+            if (!card.srs) {
+                card.srs = { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 };
+            }
+
+            let { interval, ease, repetitions } = card.srs;
+
+            if (scoreRating >= 2) {
+                if (repetitions === 0) {
+                    interval = 1;
+                } else if (repetitions === 1) {
+                    interval = 6;
+                } else {
+                    interval = Math.round(interval * ease);
+                }
+                repetitions += 1;
+                ease = ease + (0.1 - (5 - scoreRating) * (0.08 + (5 - scoreRating) * 0.02));
+            } else {
+                repetitions = 0;
+                interval = 0;
+                ease = Math.max(1.3, ease - 0.2);
+            }
+
+            card.srs.interval = interval;
+            card.srs.ease = ease;
+            card.srs.repetitions = repetitions;
+            card.srs.nextReview = Date.now() + interval * 24 * 60 * 60 * 1000;
+
+            saveStateToLocalStorage();
+            nextCard();
+        }
+
+        function nextCard() {
+            state.activeCardIndex += 1;
+            const deck = getActiveDeck();
+            if (state.activeCardIndex >= deck.cards.length) {
+                triggerConfetti();
+                showFinalDeckFeedback();
+                state.activeCardIndex = 0;
+            } else {
+                showCard(state.activeCardIndex);
+            }
+        }
+
+        function showFinalDeckFeedback() {
+            const feedbackBox = document.getElementById('result-feedback-box');
+            feedbackBox.className = "p-4 rounded-xl border bg-cyber-accent/10 border-cyber-accent/20 text-white text-xs text-center space-y-2";
+            feedbackBox.innerHTML = `
+                <div class="text-cyber-accentGlow font-bold text-sm">Skvělá práce! Prošel jsi celý balíček.</div>
+                <p class="text-gray-400">Algoritmus si zapamatoval tvou úspěšnost a naplánoval další opakování.</p>
+                <button onclick="loadPracticeDeck()" class="py-2 px-4 bg-cyber-accent hover:bg-cyber-accentGlow text-white rounded-xl font-bold transition mx-auto block mt-2">Učit se znovu</button>
+            `;
+            document.getElementById('answer-form').classList.add('hidden');
+            document.getElementById('srs-evaluation-container').classList.remove('hidden');
+        }
+
+        // ================= SEKCE 2: MOJE BALÍČKY & EDITOR KARET =================
+        function populateDecksDropdowns() {
+            const select = document.getElementById('practice-deck-select');
+            if (select) {
+                select.innerHTML = "";
+                state.decks.forEach(deck => {
+                    const opt = document.createElement('option');
+                    opt.value = deck.id;
+                    opt.innerText = `${deck.name} (${deck.cards.length})`;
+                    if (deck.id === state.currentDeckId) opt.selected = true;
+                    select.appendChild(opt);
+                });
+            }
+        }
+
+        function renderManagerTable() {
+            const listContainer = document.getElementById('decks-list-container');
+            listContainer.innerHTML = "";
+
+            state.decks.forEach(deck => {
+                const activeClass = deck.id === state.currentDeckId ? "border-cyber-accent bg-cyber-accent/10 text-white" : "border-cyber-border bg-white/5 text-gray-400 hover:text-white";
+                const deckEl = document.createElement('div');
+                deckEl.className = `p-3 rounded-xl border flex justify-between items-center cursor-pointer transition ${activeClass}`;
+                deckEl.onclick = () => selectDeckInManager(deck.id);
+                deckEl.innerHTML = `
+                    <div class="flex-grow">
+                        <p class="text-xs font-bold">${deck.name}</p>
+                        <span class="text-[9px] text-gray-500">${deck.cards.length} slovíček</span>
+                    </div>
+                    ${deck.id !== 'vychozi-nemecko-cesky' ? `
+                    <button onclick="deleteDeck(event, '${deck.id}')" class="text-cyber-error hover:bg-cyber-error/10 p-1 rounded-lg transition">
+                        <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+                    </button>` : ''}
+                `;
+                listContainer.appendChild(deckEl);
+            });
+
+            const currentDeck = getActiveDeck();
+            document.getElementById('managed-deck-title').innerText = `${currentDeck.name} (${currentDeck.cards.length})`;
+
+            const tableBody = document.getElementById('cards-table-body');
+            tableBody.innerHTML = "";
+
+            currentDeck.cards.forEach((card, index) => {
+                const row = document.createElement('tr');
+                row.className = "hover:bg-white/[0.02] border-b border-cyber-border transition";
+                row.innerHTML = `
+                    <td class="p-3 font-semibold text-white">${card.czech}</td>
+                    <td class="p-3 text-cyber-accentGlow font-mono font-bold">${card.german}</td>
+                    <td class="p-3 text-gray-400 font-mono italic text-[11px]">${card.pron || '---'}</td>
+                    <td class="p-3 text-center flex justify-center gap-1.5">
+                        <button onclick="editCard(${index})" class="p-1.5 bg-white/5 hover:bg-cyber-accent/20 rounded-lg text-gray-400 hover:text-white transition"><i data-lucide="edit" class="w-3.5 h-3.5"></i></button>
+                        <button onclick="deleteCard(${index})" class="p-1.5 bg-white/5 hover:bg-cyber-error/20 rounded-lg text-gray-400 hover:text-white transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            lucide.createIcons();
+        }
+
+        function selectDeckInManager(deckId) {
+            state.currentDeckId = deckId;
+            saveStateToLocalStorage();
+            populateDecksDropdowns();
+            renderManagerTable();
+        }
+
+        function createNewDeck() {
+            const input = document.getElementById('new-deck-name-input');
+            const name = input.value.trim();
+            if (!name) return;
+
+            const newId = `deck-${Date.now()}`;
+            const newDeck = {
+                id: newId,
+                name: name,
+                category: "Obecné",
+                cards: []
+            };
+
+            state.decks.push(newDeck);
+            state.currentDeckId = newId;
+            input.value = "";
+
+            saveStateToLocalStorage();
+            populateDecksDropdowns();
+            renderManagerTable();
+            playLocalSound(900, 100);
+        }
+
+        function deleteDeck(event, deckId) {
+            event.stopPropagation();
+            if (deckId === 'vychozi-nemecko-cesky') return;
+
+            state.decks = state.decks.filter(d => d.id !== deckId);
+            if (state.currentDeckId === deckId) {
+                state.currentDeckId = state.decks[0].id;
+            }
+
+            saveStateToLocalStorage();
+            populateDecksDropdowns();
+            renderManagerTable();
+            playLocalSound(200, 200);
+        }
+
+        // Modální formuláře na přidávání jednotlivých slovíček
+        function openCardModal() {
+            document.getElementById('modal-title').innerHTML = `Přidat slovíčko`;
+            document.getElementById('edit-card-index').value = "-1";
+            document.getElementById('card-input-czech').value = "";
+            document.getElementById('card-input-german').value = "";
+            document.getElementById('card-input-pron').value = "";
+            
+            document.getElementById('card-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function editCard(index) {
+            const deck = getActiveDeck();
+            const card = deck.cards[index];
+
+            document.getElementById('modal-title').innerHTML = `Upravit slovíčko`;
+            document.getElementById('edit-card-index').value = index;
+            document.getElementById('card-input-czech').value = card.czech;
+            document.getElementById('card-input-german').value = card.german;
+            document.getElementById('card-input-pron').value = card.pron || "";
+
+            document.getElementById('card-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeCardModal() {
+            document.getElementById('card-modal').classList.add('hidden');
+        }
+
+        function saveCardForm(event) {
+            event.preventDefault();
+            const deck = getActiveDeck();
+
+            const editIndex = parseInt(document.getElementById('edit-card-index').value);
+            const czechVal = document.getElementById('card-input-czech').value.trim();
+            const germanVal = document.getElementById('card-input-german').value.trim();
+            const pronVal = document.getElementById('card-input-pron').value.trim();
+
+            if (!czechVal || !germanVal) return;
+
+            const newCard = {
+                czech: czechVal,
+                german: germanVal,
+                pron: pronVal || germanVal.toLowerCase(),
+                category: deck.category || "Vlastní",
+                srs: { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 }
+            };
+
+            if (editIndex === -1) {
+                deck.cards.push(newCard);
+                playLocalSound(800, 100);
+            } else {
+                deck.cards[editIndex] = { ...deck.cards[editIndex], ...newCard };
+                playLocalSound(700, 100);
+            }
+
+            saveStateToLocalStorage();
+            closeCardModal();
+            populateDecksDropdowns();
+            renderManagerTable();
+        }
+
+        function deleteCard(index) {
+            const deck = getActiveDeck();
+            deck.cards.splice(index, 1);
+            saveStateToLocalStorage();
+            populateDecksDropdowns();
+            renderManagerTable();
+            playLocalSound(250, 150);
+        }
+
+        function restoreDefaultDeck() {
+            state.decks = [JSON.parse(JSON.stringify(defaultDeck))];
+            state.currentDeckId = "vychozi-nemecko-cesky";
+            saveStateToLocalStorage();
+            populateDecksDropdowns();
+            renderManagerTable();
+            playLocalSound(600, 200);
+        }
+
+        function exportCurrentDeck() {
+            const deck = getActiveDeck();
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(deck, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `${deck.name.replace(/\s+/g, '-').toLowerCase()}-export.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function importDeck(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!imported.name || !Array.isArray(imported.cards)) {
+                        alert("Chyba: Neplatný formát exportního souboru.");
+                        return;
+                    }
+                    imported.id = `imported-${Date.now()}`;
+                    state.decks.push(imported);
+                    state.currentDeckId = imported.id;
+                    saveStateToLocalStorage();
+                    populateDecksDropdowns();
+                    renderManagerTable();
+                    playLocalSound(950, 150);
+                } catch (err) {
+                    alert("Chyba při čtení exportního souboru.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ================= SEKCE 3: AI VISION SKENOVÁNÍ =================
+        async function processVisionImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const uploadBtn = document.getElementById('vision-upload-btn');
+            const loadingIndicator = document.getElementById('vision-loading');
+
+            uploadBtn.classList.add('hidden');
+            loadingIndicator.classList.remove('hidden');
+            loadingIndicator.classList.add('flex');
+
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const base64Data = e.target.result.split(',')[1];
+                const mimeType = file.type;
+
+                try {
+                    const generatedCards = await callGeminiVisionAPI(base64Data, mimeType);
+                    
+                    const newDeckId = `vision-${Date.now()}`;
+                    const newDeck = {
+                        id: newDeckId,
+                        name: `Sken: ${file.name.substring(0, 15)}`,
+                        category: "Sken",
+                        cards: generatedCards.map(c => ({
+                            czech: c.czech,
+                            german: c.german,
+                            pron: c.pron || c.german.toLowerCase(),
+                            category: "Sken",
+                            srs: { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 }
+                        }))
+                    };
+
+                    state.decks.push(newDeck);
+                    state.currentDeckId = newDeckId;
+                    saveStateToLocalStorage();
+
+                    triggerConfetti();
+                    playLocalSound(1000, 200);
+
+                    populateDecksDropdowns();
+                    switchTab('practice');
+
+                } catch (err) {
+                    alert("Chyba při analýze obrázku. Ujisti se, že obrázek obsahuje čitelný text.");
+                } finally {
+                    uploadBtn.classList.remove('hidden');
+                    loadingIndicator.classList.add('hidden');
+                    loadingIndicator.classList.remove('flex');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function callGeminiVisionAPI(base64Data, mimeType) {
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const prompt = `Review the attached image of vocabulary or learning material.
+Extract all foreign words/phrases (especially German with their correct articles: der/die/das) and their Czech translations.
+Also generate an approximate Czech-sounding phonetic pronunciation (pron) for the foreign word.
+Return EXACTLY and ONLY a JSON array structure. No markdown formatting blocks.
+JSON format:
+[
+  {"czech": "pes", "german": "der Hund", "pron": "dér hunt"},
+  {"czech": "kočka", "german": "die Katze", "pron": "dí katse"}
+]`;
+
+            const payload = {
+                contents: [{
+                    parts: [
+                        { text: prompt },
+                        { inlineData: { mimeType: mimeType, data: base64Data } }
+                    ]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                czech: { type: "STRING" },
+                                german: { type: "STRING" },
+                                pron: { type: "STRING" }
+                            },
+                            required: ["czech", "german", "pron"]
+                        }
+                    }
+                }
+            };
+
+            const response = await fetchWithRetry(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            const textResult = response.candidates?.[0]?.content?.parts?.[0]?.text;
+            return JSON.parse(textResult);
+        }
+
+
+        // ================= AI STUDIO & GENERÁTOR TÉMAT =================
+        function setAIGeneratorLevel(lvl) {
+            state.generatorLevel = lvl;
+            const lvls = ['A1', 'A2', 'B1'];
+            lvls.forEach(l => {
+                const btn = document.getElementById(`level-btn-${l}`);
+                if (l === lvl) {
+                    btn.className = "py-2 bg-cyber-accent/20 border border-cyber-accent text-white font-bold rounded-xl text-center";
+                } else {
+                    btn.className = "py-2 bg-white/5 border border-cyber-border text-gray-400 hover:text-white font-bold rounded-xl text-center";
+                }
+            });
+        }
+
+        async function generateDeckWithAI() {
+            const topicInput = document.getElementById('ai-generator-topic');
+            const topic = topicInput.value.trim();
+            if (!topic) {
+                alert("Zadej prosím téma nebo situaci!");
+                return;
+            }
+
+            const loading = document.getElementById('ai-gen-loading');
+            const btn = document.getElementById('ai-gen-submit-btn');
+
+            btn.classList.add('hidden');
+            loading.classList.remove('hidden');
+            loading.classList.add('flex');
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                const prompt = `Generuj slovíčka na téma "${topic}" pro úroveň ${state.generatorLevel}. Německá slovíčka musí mít správný člen. Vytvoř přesně 10 slovíček s pomocnou výslovností odpovídající české fonetice.`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                name: { type: "STRING" },
+                                category: { type: "STRING" },
+                                cards: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            czech: { type: "STRING" },
+                                            german: { type: "STRING" },
+                                            pron: { type: "STRING" }
+                                        },
+                                        required: ["czech", "german", "pron"]
+                                    }
+                                }
+                            },
+                            required: ["name", "category", "cards"]
+                        }
+                    }
+                };
+
+                const response = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const rawJson = response.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (rawJson) {
+                    const importedDeck = JSON.parse(rawJson);
+                    importedDeck.id = `ai-gen-${Date.now()}`;
+                    importedDeck.cards.forEach(c => {
+                        c.category = importedDeck.category;
+                        c.srs = { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 };
+                    });
+
+                    state.decks.push(importedDeck);
+                    state.currentDeckId = importedDeck.id;
+                    saveStateToLocalStorage();
+
+                    triggerConfetti();
+                    playLocalSound(1000, 200);
+
+                    topicInput.value = "";
+                    populateDecksDropdowns();
+                    switchTab('practice');
+                }
+            } catch (err) {
+                alert("Generování slovíček selhalo.");
+            } finally {
+                loading.classList.add('hidden');
+                loading.classList.remove('flex');
+                btn.classList.remove('hidden');
+            }
+        }
+
+
+        // ================= VELKÝ MULTI-TEST =================
+        function renderMultiDeckSelection() {
+            const container = document.getElementById('deck-checkboxes-container');
+            if (container) {
+                container.innerHTML = "";
+                state.decks.forEach((deck, idx) => {
+                    const isChecked = idx === 0 ? "checked" : "";
+                    const label = document.createElement('label');
+                    label.className = "relative flex items-center cursor-pointer group";
+                    label.innerHTML = `
+                        <input type="checkbox" class="deck-checkbox sr-only" value="${deck.id}" ${isChecked}>
+                        <div class="w-full p-2.5 border border-cyber-border bg-white/5 rounded-xl flex justify-between items-center transition group-hover:border-gray-500">
+                            <div>
+                                <p class="text-xs font-bold text-white">${deck.name}</p>
+                                <span class="text-[9px] text-gray-500">${deck.cards.length} slovíček</span>
+                            </div>
+                            <div class="w-4 h-4 rounded border border-gray-500 flex items-center justify-center bg-cyber-bg transition">
+                                <i data-lucide="check" class="check-icon w-3 text-cyber-accentGlow opacity-0 transform scale-50 transition duration-150"></i>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(label);
+                });
+                lucide.createIcons();
+            }
+        }
+
+        async function startGrandAIQuiz() {
+            const checkboxes = document.querySelectorAll('.deck-checkbox:checked');
+            if (checkboxes.length === 0) {
+                alert("Vyber alespoň jeden balíček!");
+                return;
+            }
+
+            let pooledWords = [];
+            checkboxes.forEach(cb => {
+                const deck = state.decks.find(d => d.id === cb.value);
+                if (deck) pooledWords = pooledWords.concat(deck.cards);
+            });
+
+            if (pooledWords.length < 3) {
+                alert("Pro spuštění testu musí mít balíčky celkem aspoň 3 kartičky.");
+                return;
+            }
+
+            const maxWordsForPrompt = 30;
+            const shuffledPool = pooledWords.sort(() => 0.5 - Math.random());
+            const selectedWords = shuffledPool.slice(0, maxWordsForPrompt);
+            const wordsListString = selectedWords.map(c => `${c.czech} -> ${c.german}`).join(', ');
+
+            const questionCount = parseInt(document.getElementById('grand-test-length').value);
+
+            document.getElementById('grand-test-setup').classList.add('hidden');
+            document.getElementById('grand-test-loading').classList.remove('hidden');
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                
+                const systemPrompt = `Jsi zkoušející němčiny. Sestav komplexní test (přesně ${questionCount} otázek) z těchto slovíček: ${wordsListString}.
+                Střídej tyto typy otázek:
+                1. "translate_cz_to_de": Překlad české věty do němčiny.
+                2. "translate_de_to_cz": Překlad německé věty do češtiny.
+                3. "fill_in_blank": V německé větě nahraď jedno klíčové slovo za "______" a do hintu napiš český překlad slova.`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: `Vytvoř test o délce ${questionCount} otázek.` }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                questions: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            type: { type: "STRING" },
+                                            instruction: { type: "STRING" },
+                                            questionText: { type: "STRING" },
+                                            hint: { type: "STRING" },
+                                            correctAnswer: { type: "STRING" }
+                                        },
+                                        required: ["type", "instruction", "questionText", "correctAnswer"]
+                                    }
+                                }
+                            },
+                            required: ["questions"]
+                        }
+                    }
+                };
+
+                const response = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const rawJson = response.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (rawJson) {
+                    const testData = JSON.parse(rawJson);
+                    state.grandTest.questions = testData.questions;
+                    state.grandTest.currentIndex = 0;
+                    state.grandTest.score = 0;
+
+                    document.getElementById('grand-test-loading').classList.add('hidden');
+                    document.getElementById('grand-test-game').classList.remove('hidden');
+
+                    showGrandTestQuestion();
+                }
+            } catch (err) {
+                alert("Chyba při komunikaci s AI.");
+                resetGrandTestScreen();
+            }
+        }
+
+        function showGrandTestQuestion() {
+            const q = state.grandTest.questions[state.grandTest.currentIndex];
+            const total = state.grandTest.questions.length;
+
+            document.getElementById('gt-progress').innerText = `Úkol ${state.grandTest.currentIndex + 1} / ${total}`;
+            document.getElementById('gt-score').innerText = `${state.grandTest.score} bodů`;
+
+            const badge = document.getElementById('gt-task-type-badge');
+            if (q.type === 'translate_cz_to_de') {
+                badge.innerText = "Překlad do Němčiny";
+                badge.className = "inline-block text-[8px] bg-blue-500/20 border border-blue-500/40 text-blue-400 px-2 py-0.5 rounded-full font-bold uppercase";
+            } else if (q.type === 'translate_de_to_cz') {
+                badge.innerText = "Překlad do Češtiny";
+                badge.className = "inline-block text-[8px] bg-green-500/20 border border-green-500/40 text-green-400 px-2 py-0.5 rounded-full font-bold uppercase";
+            } else {
+                badge.innerText = "Doplňování slova";
+                badge.className = "inline-block text-[8px] bg-purple-500/20 border border-purple-500/40 text-purple-400 px-2 py-0.5 rounded-full font-bold uppercase";
+            }
+
+            document.getElementById('gt-instruction').innerText = q.instruction;
+            document.getElementById('gt-question-text').innerText = q.questionText;
+            
+            const hintEl = document.getElementById('gt-hint');
+            if (q.hint) {
+                hintEl.innerText = q.hint;
+                hintEl.classList.remove('hidden');
+            } else {
+                hintEl.classList.add('hidden');
+            }
+
+            const inputEl = document.getElementById('gt-user-input');
+            inputEl.value = "";
+            inputEl.disabled = false;
+            inputEl.focus();
+
+            document.getElementById('gt-feedback').classList.add('hidden');
+            const actionBtn = document.getElementById('gt-action-btn');
+            actionBtn.innerText = "Zkontrolovat";
+            actionBtn.onclick = checkGrandTestAnswer;
+
+            lucide.createIcons();
+        }
+
+        function checkGrandTestAnswer() {
+            const inputEl = document.getElementById('gt-user-input');
+            const inputVal = inputEl.value.trim();
+            if (!inputVal) return;
+
+            inputEl.disabled = true;
+
+            const q = state.grandTest.questions[state.grandTest.currentIndex];
+            const isCorrect = normalizeTestString(inputVal) === normalizeTestString(q.correctAnswer);
+
+            const feedback = document.getElementById('gt-feedback');
+            feedback.classList.remove('hidden');
+
+            if (isCorrect) {
+                state.grandTest.score += 1;
+                feedback.className = "p-3 rounded-xl border bg-cyber-success/10 border-cyber-success/20 text-cyber-success text-xs font-semibold";
+                feedback.innerHTML = `✓ Skvěle! To je správná odpověď.`;
+                triggerConfetti();
+                playLocalSound(800, 100);
+            } else {
+                feedback.className = "p-3 rounded-xl border bg-cyber-error/10 border-cyber-error/20 text-cyber-error text-xs";
+                feedback.innerHTML = `Chyba. Správná odpověď byla: <span class="font-mono text-white font-bold">${q.correctAnswer}</span>`;
+                playLocalSound(200, 200);
+            }
+
+            const actionBtn = document.getElementById('gt-action-btn');
+            if (state.grandTest.currentIndex === state.grandTest.questions.length - 1) {
+                actionBtn.innerText = "Zobrazit výsledky";
+            } else {
+                actionBtn.innerText = "Další úkol";
+            }
+            actionBtn.onclick = advanceGrandTest;
+        }
+
+        function advanceGrandTest() {
+            state.grandTest.currentIndex += 1;
+            if (state.grandTest.currentIndex >= state.grandTest.questions.length) {
+                document.getElementById('grand-test-game').classList.add('hidden');
+                document.getElementById('grand-test-result').classList.remove('hidden');
+
+                const total = state.grandTest.questions.length;
+                document.getElementById('gt-final-score').innerText = `Dosáhl jsi skóre ${state.grandTest.score} z ${total} bodů.`;
+                
+                const xpGain = (state.grandTest.score * 15) + 40;
+                addXP(xpGain);
+                document.getElementById('gt-xp-gain').innerText = `+${xpGain} XP získané!`;
+                
+                triggerConfetti();
+            } else {
+                showGrandTestQuestion();
+            }
+        }
+
+        function resetGrandTestScreen() {
+            document.getElementById('grand-test-result').classList.add('hidden');
+            document.getElementById('grand-test-game').classList.add('hidden');
+            document.getElementById('grand-test-loading').classList.add('hidden');
+            document.getElementById('grand-test-setup').classList.remove('hidden');
+        }
+
+        function normalizeTestString(str) {
+            return str.toLowerCase()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/[.,!?]/g, "")
+                .trim();
+        }
+
+
+        // ================= SEKCE 4: AI CONVERSATION ROLEPLAY =================
+        const roleplayScenarios = {
+            cafe: {
+                title: "Kavárna v Berlíně",
+                systemPrompt: "Jsi přátelský barman v kavárně 'Berliner Kaffee'. Mluv v krátkých přátelských větách německy (úroveň A1/A2). Odpovídej přirozeně a na konci každé zprávy se mě na něco zeptej, abych mohl pokračovat. Pokud udělám gramatickou chybu, napiš mi na samotném konci zprávy do závorek kratičké české vysvětlení chyb, ale udržuj roleplay roli barmana."
+            },
+            airport: {
+                title: "Informace na letišti",
+                systemPrompt: "Jsi přísný ale ochotný úředník na přepážce 'Lost and Found' na letišti v Mnichově. Ztratil jsem kufr. Mluv německy na úrovni A2. Ptej se mě na barvu, obsah a moje osobní údaje. Opravuj moje chyby v češtině do závorek na konci zprávy."
+            },
+            market: {
+                title: "Mnichovské tržiště",
+                systemPrompt: "Jsi prodavač ovoce a zeleniny na slavném Viktualienmarkt v Mnichově. Chci si od tebe koupit nějaké jídlo, smlouvat o ceně. Buď veselý a hodně gestikuluj. Mluv německy, opravuj moje chyby přátelsky na konci zprávy do závorek."
+            },
+            friends: {
+                title: "Studentská párty",
+                systemPrompt: "Jsi mladý německý student jménem Lucas. Právě jsme se potkali na studentské uvítací párty na univerzitě. Seznam se se mnou, ptej se na moje koníčky, odkud jsem. Mluv uvolněnou hovorovou němčinou (A2), opravuj mě na konci zprávy."
+            }
+        };
+
+        function startRoleplay(scenId) {
+            playLocalSound(800, 100);
+            const scenario = roleplayScenarios[scenId];
+            state.roleplay.scenario = scenId;
+            state.roleplay.messages = [];
+
+            document.getElementById('roleplay-scenario-title').innerText = scenario.title;
+            document.getElementById('roleplay-setup').classList.add('hidden');
+            document.getElementById('roleplay-chat').classList.remove('hidden');
+
+            // Vyčistit zprávy a poslat první uvítací zprávu od barmana/postavy
+            const msgBox = document.getElementById('roleplay-messages');
+            msgBox.innerHTML = "";
+            
+            sendRoleplaySystemMessage();
+        }
+
+        async function sendRoleplaySystemMessage() {
+            const scenId = state.roleplay.scenario;
+            const scenario = roleplayScenarios[scenId];
+            const msgBox = document.getElementById('roleplay-messages');
+
+            // Indikátor psaní
+            const typingId = "roleplay-typing";
+            msgBox.innerHTML += `<div id="${typingId}" class="flex gap-2 items-center text-xs text-gray-500 italic"><div class="w-3 h-3 border-2 border-t-cyber-accent border-r-transparent rounded-full animate-spin"></div> Postava přemýšlí...</div>`;
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                
+                // Připravit seznam slovíček z aktivního balíčku
+                const activeDeck = getActiveDeck();
+                const wordConstraint = activeDeck.cards.map(c => c.german).join(', ');
+
+                const systemInstruction = scenario.systemPrompt + ` Pokud je to možné, zkus do rozhovoru přirozeně zakomponovat tato německá slovíčka: ${wordConstraint}.`;
+
+                const payload = {
+                    contents: [{
+                        role: "user",
+                        parts: [{ text: "Spusť hru a pozdrav mě jako první postava ve svém scénáři." }]
+                    }],
+                    systemInstruction: { parts: [{ text: systemInstruction }] }
+                };
+
+                const response = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                document.getElementById(typingId)?.remove();
+
+                const aiText = response.candidates?.[0]?.content?.parts?.[0]?.text || "Hallo! Wie kann ich dir heute helfen?";
+                
+                // Uložit do historie
+                state.roleplay.messages.push({ role: "model", text: aiText });
+                renderRoleplayMessages();
+
+            } catch (err) {
+                document.getElementById(typingId)?.remove();
+                showToast("Roleplay spojení se nezdařilo.", "error");
+            }
+        }
+
+        async function submitRoleplayMessage(event) {
+            event.preventDefault();
+            const inputEl = document.getElementById('roleplay-user-input');
+            const userText = inputEl.value.trim();
+            if (!userText) return;
+
+            inputEl.value = "";
+            inputEl.disabled = true;
+
+            // Přidat zprávu uživatele
+            state.roleplay.messages.push({ role: "user", text: userText });
+            renderRoleplayMessages();
+
+            const msgBox = document.getElementById('roleplay-messages');
+            const typingId = "roleplay-typing";
+            msgBox.innerHTML += `<div id="${typingId}" class="flex gap-2 items-center text-xs text-gray-500 italic mt-3"><div class="w-3 h-3 border-2 border-t-cyber-accent border-r-transparent rounded-full animate-spin"></div> Generování reakce...</div>`;
+            msgBox.scrollTop = msgBox.scrollHeight;
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                const scenario = roleplayScenarios[state.roleplay.scenario];
+                
+                const activeDeck = getActiveDeck();
+                const wordConstraint = activeDeck.cards.map(c => c.german).join(', ');
+                const systemInstruction = scenario.systemPrompt + ` Snaž se podporovat konverzaci a pokud je to možné, využívej slovíčka: ${wordConstraint}.`;
+
+                // Sestavit kompletní historii konverzace
+                const apiContents = state.roleplay.messages.map(m => ({
+                    role: m.role,
+                    parts: [{ text: m.text }]
+                }));
+
+                const payload = {
+                    contents: apiContents,
+                    systemInstruction: { parts: [{ text: systemInstruction }] }
+                };
+
+                const response = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                document.getElementById(typingId)?.remove();
+
+                const aiText = response.candidates?.[0]?.content?.parts?.[0]?.text || "Entschuldigung, ich habe dich nicht verstanden.";
+                state.roleplay.messages.push({ role: "model", text: aiText });
+                
+                addXP(10); // Odměna za každou odeslanou repliku!
+
+                renderRoleplayMessages();
+
+            } catch (err) {
+                document.getElementById(typingId)?.remove();
+                showToast("AI neodpovídá.", "error");
+            } finally {
+                inputEl.disabled = false;
+                inputEl.focus();
+            }
+        }
+
+        function renderRoleplayMessages() {
+            const msgBox = document.getElementById('roleplay-messages');
+            msgBox.innerHTML = "";
+
+            state.roleplay.messages.forEach(m => {
+                const isUser = m.role === 'user';
+                const containerClass = isUser ? "flex justify-end" : "flex justify-start";
+                const bubbleClass = isUser ? "bg-cyber-accent text-white rounded-br-none" : "bg-white/5 border border-cyber-border text-gray-200 rounded-bl-none";
+                
+                // Rozdělení oprav do závorky, aby byly vizuálně odlišné
+                let textToShow = m.text;
+                if (!isUser) {
+                    textToShow = textToShow.replace(/\(([^)]+)\)/g, '<span class="block mt-2 text-[10px] text-cyber-warning font-semibold border-t border-white/5 pt-1"><i data-lucide="info" class="w-3 h-3 inline mr-1"></i> AI Oprava: $1</span>');
+                }
+
+                msgBox.innerHTML += `
+                    <div class="${containerClass} w-full">
+                        <div class="max-w-[85%] p-3 rounded-2xl text-xs space-y-1 ${bubbleClass}">
+                            <p class="leading-relaxed font-medium">${textToShow}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            lucide.createIcons();
+            msgBox.scrollTop = msgBox.scrollHeight;
+        }
+
+        function exitRoleplay() {
+            playLocalSound(300, 150);
+            document.getElementById('roleplay-chat').classList.add('hidden');
+            document.getElementById('roleplay-setup').classList.remove('hidden');
+        }
+
+
+        // ================= POMOCNÉ ROZHRANÍ, AUDIO, GESTA =================
+        async function playTTS(event) {
+            if (event) event.stopPropagation();
+
+            const deck = getActiveDeck();
+            const actualCardIndex = state.cardOrder[state.activeCardIndex];
+            const card = deck.cards[actualCardIndex];
+            const textToSpeak = card.german;
+
+            playLocalSound(900, 30);
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: `Say in natural German: ${textToSpeak}` }] }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Fenrir" } } }
+                    }
+                };
+
+                const response = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+                if (base64Audio) {
+                    playWavFromBase64(base64Audio);
+                } else {
+                    fallbackToWebSpeechAPI(textToSpeak);
+                }
+            } catch (error) {
+                fallbackToWebSpeechAPI(textToSpeak);
+            }
+        }
+
+        function playWavFromBase64(base64Data) {
+            const audioData = atob(base64Data);
+            const arrayBuffer = new ArrayBuffer(audioData.length);
+            const view = new Uint8Array(arrayBuffer);
+            for (let i = 0; i < audioData.length; i++) {
+                view[i] = audioData.charCodeAt(i);
+            }
+            const wavBuffer = addWavHeader(arrayBuffer, 24000);
+            const blob = new Blob([wavBuffer], { type: 'audio/wav' });
+            const url = URL.createObjectURL(blob);
+            const audio = new Audio(url);
+            audio.play();
+        }
+
+        function addWavHeader(samples, sampleRate) {
+            const buffer = new ArrayBuffer(44 + samples.byteLength);
+            const view = new DataView(buffer);
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + samples.byteLength, true);
+            writeString(view, 8, 'WAVE');
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(view, 36, 'data');
+            view.setUint32(40, samples.byteLength, true);
+            const samplesView = new Uint8Array(samples);
+            const dstView = new Uint8Array(buffer, 44);
+            dstView.set(samplesView);
+            return buffer;
+        }
+
+        function writeString(view, offset, string) {
+            for (let i = 0; i < string.length; i++) {
+                view.setUint8(offset + i, string.charCodeAt(i));
+            }
+        }
+
+        function fallbackToWebSpeechAPI(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'de-DE';
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        async function generateAIExample() {
+            const deck = getActiveDeck();
+            const actualCardIndex = state.cardOrder[state.activeCardIndex];
+            const card = deck.cards[actualCardIndex];
+
+            const textToUse = card.german;
+            const container = document.getElementById('ai-helper-content');
+            const btn = document.getElementById('ai-example-btn');
+
+            btn.style.display = "none";
+            container.innerHTML = `<div class="flex items-center gap-1.5"><div class="w-3 h-3 border-2 border-t-cyber-accent border-r-transparent rounded-full animate-spin"></div><span>Gemini skládá větu na míru...</span></div>`;
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+                const prompt = `Jsi učitel němčiny. Napiš jednu kratičkou užitečnou větu v němčině (úroveň A1) obsahující slovo: "${textToUse}". Pod ni napiš její přesný český překlad. Věty odděl novým řádkem.`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }]
+                };
+
+                const response = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const textResult = response.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (textResult) {
+                    container.innerHTML = `<div class="bg-white/5 border border-cyber-border p-3 rounded-xl"><p class="font-medium text-white">${textResult.replace(/\n/g, '<br>')}</p></div>`;
+                }
+            } catch (error) {
+                container.innerText = "Chyba při tvorbě věty.";
+                btn.style.display = "flex";
+            }
+        }
+
+        function showToast(message, type = "info") {
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-24 left-1/2 transform -translate-x-1/2 glass px-4 py-2.5 rounded-xl shadow-2xl border text-xs font-bold transition duration-300 z-50 flex items-center gap-2`;
+            if (type === "success") {
+                toast.classList.add('border-cyber-success/30', 'text-cyber-success');
+                toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4"></i> ${message}`;
+            } else if (type === "error") {
+                toast.classList.add('border-cyber-error/30', 'text-cyber-error');
+                toast.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4"></i> ${message}`;
+            } else {
+                toast.classList.add('border-cyber-accent/30', 'text-cyber-accentGlow');
+                toast.innerHTML = `<i data-lucide="info" class="w-4 h-4"></i> ${message}`;
+            }
+            document.body.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        function flipCard() {
+            const inner = document.getElementById('flashcard-inner');
+            if (state.cardFlipped) {
+                inner.classList.remove('rotate-y-180');
+                state.cardFlipped = false;
+            } else {
+                inner.classList.add('rotate-y-180');
+                state.cardFlipped = true;
+            }
+        }
+
+        function triggerCardShake() {
+            const container = document.getElementById('flashcard-container');
+            container.classList.add('animate-shake');
+            setTimeout(() => {
+                container.classList.remove('animate-shake');
+            }, 300);
+            if (navigator.vibrate) {
+                navigator.vibrate([80, 50, 80]);
+            }
+        }
+
+        function triggerConfetti() {
+            confetti({
+                particleCount: 40,
+                spread: 50,
+                origin: { y: 0.75 },
+                colors: ['#8b5cf6', '#10b981', '#f59e0b']
+            });
+        }
+
+        function playLocalSound(freq, duration) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.06, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration / 1000);
+                osc.start();
+                osc.stop(ctx.currentTime + duration / 1000);
+            } catch (e) {}
+        }
+
+        function normalizeString(str) {
+            return str.toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"")
+                .trim();
+        }
+
+        function removeGermanArticles(str) {
+            return str.replace(/^(der|die|das)\s+/i, "").trim();
+        }
+
+        function showQuickHint(event) {
+            event.stopPropagation();
+            const deck = getActiveDeck();
+            const actualCardIndex = state.cardOrder[state.activeCardIndex];
+            const card = deck.cards[actualCardIndex];
+
+            const cleanGerman = removeGermanArticles(card.german);
+            const firstLetter = cleanGerman.charAt(0);
+            const article = card.german.split(' ')[0];
+
+            let hintText = `Slovíčko začíná na "${firstLetter.toUpperCase()}". `;
+            if (['der', 'die', 'das'].includes(article.toLowerCase())) {
+                hintText += `Člen: "${article.toLowerCase()}".`;
+            }
+
+            document.getElementById('card-front-note').innerText = hintText;
+            document.getElementById('card-front-note').className = "text-[11px] text-cyber-accentGlow font-bold italic";
+            playLocalSound(500, 50);
+        }
+
+        function shuffleCurrentDeck() {
+            const deck = getActiveDeck();
+            if (!deck || deck.cards.length === 0) return;
+            for (let i = state.cardOrder.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [state.cardOrder[i], state.cardOrder[j]] = [state.cardOrder[j], state.cardOrder[i]];
+            }
+            state.activeCardIndex = 0;
+            showCard(0);
+            playLocalSound(700, 100);
+        }
+
+        function resetPractice() {
+            const deck = getActiveDeck();
+            if (!deck) return;
+            deck.cards.forEach(c => {
+                c.srs = { interval: 0, ease: 2.5, repetitions: 0, nextReview: 0 };
+            });
+            saveStateToLocalStorage();
+            loadPracticeDeck();
+        }
+
+        function setupTouchGestures() {
+            const card = document.getElementById('flashcard-container');
+            let startX = 0;
+            let endX = 0;
+
+            card.addEventListener('touchstart', (e) => {
+                startX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            card.addEventListener('touchend', (e) => {
+                endX = e.changedTouches[0].screenX;
+                handleSwipeGesture();
+            }, { passive: true });
+
+            function handleSwipeGesture() {
+                const threshold = 70;
+                if (endX < startX - threshold) {
+                    playLocalSound(400, 50);
+                    nextCard();
+                } else if (endX > startX + threshold) {
+                    if (state.activeCardIndex > 0) {
+                        state.activeCardIndex -= 1;
+                        showCard(state.activeCardIndex);
+                        playLocalSound(400, 50);
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
+
+```
