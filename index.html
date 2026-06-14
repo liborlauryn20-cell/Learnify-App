@@ -7,9 +7,8 @@
     <title>Learnify Studio - Kompletní AI Jazyková Platforma</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Firebase SDK -->
-    <script type="module" src="https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js"></script>
-    <script type="module" src="https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js"></script>
+<script type="module" src="https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js"></script>
+<script type="module" src="https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js"></script>
 
     <script>
         tailwind.config = {
@@ -2249,41 +2248,28 @@ JSON format:
         }
     </script>
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 
-    const firebaseConfig = {
-        apiKey: "AIzaSyDelO-PDGk2cEJaAnOdbXpuEUW2mU3o7rA",
-        authDomain: "lingify-ec5de.firebaseapp.com",
-        projectId: "lingify-ec5de",
-        storageBucket: "lingify-ec5de.firebasestorage.app",
-        messagingSenderId: "1040316654433",
-        appId: "1:1040316654433:web:1125b1e94371bd35da1b20",
-        measurementId: "G-14NT0HJTDP"
-    };
+  const firebaseConfig = {
+    apiKey: "AIzaSyChUC3pmbZPSq7VkAhMT03Z_103M_yO9-c",
+    authDomain: "lingify-791dd.firebaseapp.com",
+    projectId: "lingify-791dd",
+    storageBucket: "lingify-791dd.firebasestorage.app",
+    messagingSenderId: "274071103060",
+    appId: "1:274071103060:web:64da35f2eebb2d88eb2fc1",
+    measurementId: "G-HWDJEJ9FK5"
+  };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
+  const auth = getAuth(initializeApp(firebaseConfig));
 
-    // OCHRANA: Pokud není uživatel, skryjeme obsah
-    onAuthStateChanged(auth, (user) => {
-        if (!user) {
-            document.body.innerHTML = `
-                <div class="flex flex-col items-center justify-center h-screen bg-black text-white p-6">
-                    <h1 class="text-2xl font-bold mb-6">Learnify Studio</h1>
-                    <input id="em" type="email" placeholder="Email" class="w-full max-w-xs bg-gray-800 p-3 mb-3 rounded">
-                    <input id="pw" type="password" placeholder="Heslo" class="w-full max-w-xs bg-gray-800 p-3 mb-6 rounded">
-                    <button id="btn" class="w-full max-w-xs bg-purple-600 p-3 rounded font-bold">Přihlásit</button>
-                </div>
-            `;
-            document.getElementById('btn').onclick = async () => {
-                try {
-                    await signInWithEmailAndPassword(auth, document.getElementById('em').value, document.getElementById('pw').value);
-                    location.reload();
-                } catch(e) { alert("Chyba: " + e.message); }
-            };
-        }
-    });
+  document.getElementById('btn').onclick = () => {
+    const email = document.getElementById('em').value;
+    const pass = document.getElementById('pw').value;
+    signInWithEmailAndPassword(auth, email, pass)
+      .then(() => alert("Úspěšně přihlášen!"))
+      .catch((e) => alert("Chyba: " + e.message));
+  };
 </script>
 
 </body>
